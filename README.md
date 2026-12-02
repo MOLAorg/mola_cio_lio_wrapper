@@ -71,7 +71,14 @@ MOLA_INPUT_ROSBAG2=... MOLA_LIDAR_TOPIC=... MOLA_IMU_TOPIC=... \
 - `ignore_point_timestamps`: every point takes the scan time (for clouds the dataset
   already motion-compensated, e.g. GrandTour).
 - `scan_log_file`: optional per-scan CSV (time, wall/CPU ms, IMU samples, points, map
-  cells).
+  cells, and with the CMake option `CIOLIO_STAGE_TIMING` (default ON) upstream's per-stage
+  diagnostics: clip, indexing with de-skew, ICP, covariance and map update times, ICP
+  iterations and keypoints). The option compiles upstream with
+  `CIO_LIO_ENABLE_DEBUG_TOPICS`, as its benchmark builds do; the trajectory is
+  byte-identical either way.
+- `imu_sensor_label` (default `imu`, env `CIOLIO_IMU_LABEL`) and the CLI's
+  `--synthetic-imu-label`: give the synthetic IMU a label of its own to replace a real IMU
+  stream with a stationary one (an ablation of the IMU prediction).
 
 Per-dataset choices, all documented in each pipeline file:
 
