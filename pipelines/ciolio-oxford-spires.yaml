@@ -28,6 +28,11 @@ max_range: ${CIOLIO_MAX_RANGE|100.0}
 # observatory-quarter-01 it read 6 deg/s of gyro bias). Off: identity
 # start-up attitude and zero biases.
 initialization_phase: ${CIOLIO_INITIALIZATION_PHASE|false}
+# Map insertion gate: a registered scan enters the map only after moving this
+# far [m] or turning this much [deg] since the last one that did (upstream's
+# defaults; 0 and 0 insert every scan).
+map_update_min_translation: ${CIOLIO_MAP_UPDATE_MIN_TRANSLATION|0.2}
+map_update_min_rotation: ${CIOLIO_MAP_UPDATE_MIN_ROTATION|2.0}
 # Upstream's start-up remedy (experimental, off in its standard config):
 # register against cells seen fewer than map_min_scans times while no
 # mature cell exists.

@@ -27,6 +27,11 @@ max_range: ${CIOLIO_MAX_RANGE|100.0}
 # Gravity and IMU biases from the first scan interval, assuming the platform
 # is at rest (upstream default).
 initialization_phase: ${CIOLIO_INITIALIZATION_PHASE|true}
+# Map insertion gate: a registered scan enters the map only after moving this
+# far [m] or turning this much [deg] since the last one that did (upstream's
+# defaults; 0 and 0 insert every scan).
+map_update_min_translation: ${CIOLIO_MAP_UPDATE_MIN_TRANSLATION|0.2}
+map_update_min_rotation: ${CIOLIO_MAP_UPDATE_MIN_ROTATION|2.0}
 # Upstream's start-up remedy (experimental, off in its standard config):
 # register against cells seen fewer than map_min_scans times while no
 # mature cell exists.
