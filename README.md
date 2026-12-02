@@ -7,7 +7,12 @@ LiDAR-Inertial Odometry) that mimics the interface of
 so CIO-LIO can be run on any MOLA-supported dataset for comparison against other
 LiDAR odometry methods.
 
-**Status:** research wrapper, first evaluation stage.
+**Upstream:** [Cionix90/cio_lio](https://github.com/Cionix90/cio_lio) at commit
+`3083a51293d3d01a426846fd475d25a8ef3f6274` (2026-11-29), vendored **unmodified** under
+`third_party/` together with Bonxai's core headers and Sophus 1.24.6 (see
+`THIRD_PARTY_NOTICES.md` for versions and licenses).
+
+**Status:** research wrapper, used for cross-method benchmarking.
 
 ## What this provides
 
@@ -100,6 +105,11 @@ Per-dataset choices, all documented in each pipeline file:
   synthetic IMU the prediction never moves, so the map never matures and the odometry
   stays at the origin forever. `map_young_cell_fallback: true` (an upstream experimental
   option) breaks this; the KITTI pipeline sets it. KITTI results are not a LIO test.
+
+- **LiDAR time gaps.** Upstream rejects a scan more than 3 s away from the previous one,
+  and its reference time then never advances, so the odometry stops for good at the first
+  gap over 3 s in the LiDAR stream. The wrapper also drops scans older than the last
+  registered one (counted as `scans_out_of_order` in the CLI's `CIOLIO_STATS` line).
 
 ## Notes
 
