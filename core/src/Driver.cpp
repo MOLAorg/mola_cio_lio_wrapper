@@ -220,6 +220,20 @@ ScanResult Driver::processScan(const Scan & scan)
   }
   impl_->poses_reported = record.size();
 
+#ifdef CIO_LIO_ENABLE_DEBUG_TOPICS
+  if (r.ok && lio.last_debug_info) {
+    const auto & d = *lio.last_debug_info;
+    r.clip_ms = d.clip_time_ms;
+    r.index_ms = d.decoupled_preprocess_time_ms;
+    r.icp_ms = d.icp_time_ms;
+    r.map_update_ms = d.map_update_time_ms;
+    r.icp_iterations = d.icp_iterations;
+    r.keypoints = static_cast<size_t>(d.keypoints_count);
+    r.cov_ms = lio.last_pose_cov.time_ms;
+  }
+  lio.last_debug_info.reset();
+#endif
+
   r.mapped = lio.last_scan_mapped;
   r.map_cells = lio.map.cellCount();
   return r;

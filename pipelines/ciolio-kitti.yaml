@@ -7,7 +7,7 @@
 # with the velocity of the previous registrations only.
 # -----------------------------------------------------------------------------
 lidar_sensor_label: "lidar"
-imu_sensor_label: "imu"
+imu_sensor_label: "${CIOLIO_IMU_LABEL|imu}"
 
 imu_pose_in_lidar: "0 0 0 0 0 0"
 baselink2lidar_pose_str: "0 0 0 0 0 0"

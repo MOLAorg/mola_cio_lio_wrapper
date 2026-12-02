@@ -76,6 +76,12 @@ target_include_directories(cio_lio_core_vendored SYSTEM
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/bonxai_core/include
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/Sophus
 )
+# Upstream's per-stage diagnostics (what its benchmark builds enable): timing
+# and counters only, the estimate is unchanged. Exposed in ciolio::ScanResult.
+option(CIOLIO_STAGE_TIMING "Per-stage timing and counters from upstream" ON)
+if(CIOLIO_STAGE_TIMING)
+  target_compile_definitions(cio_lio_core_vendored PRIVATE CIO_LIO_ENABLE_DEBUG_TOPICS=1)
+endif()
 # Upstream builds Sophus without fmt (its FetchContent sets this option).
 target_compile_definitions(cio_lio_core_vendored PRIVATE SOPHUS_USE_BASIC_LOGGING)
 target_compile_features(cio_lio_core_vendored PRIVATE cxx_std_20)

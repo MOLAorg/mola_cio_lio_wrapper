@@ -168,7 +168,8 @@ void CioLioOdometry::initialize_frontend(const Yaml & cfg)
   if (!scan_log_file_.empty()) {
     scan_log_.open(scan_log_file_);
     ASSERTMSG_(scan_log_.is_open(), "Cannot write scan_log_file: " + scan_log_file_);
-    scan_log_ << "t,ok,wall_ms,cpu_ms,imu_samples,points_in,points_filtered,map_cells,mapped\n";
+    scan_log_ << "t,ok,wall_ms,cpu_ms,imu_samples,points_in,points_filtered,map_cells,mapped,"
+                 "clip_ms,index_ms,icp_ms,cov_ms,map_update_ms,icp_iterations,keypoints\n";
   }
 
   MRPT_LOG_INFO_STREAM(
@@ -301,7 +302,9 @@ void CioLioOdometry::processLidarScanImpl(const mrpt::obs::CObservation::ConstPt
     scan_log_ << std::fixed << std::setprecision(6) << static_cast<double>(r.t_ns) * 1e-9 << ','
               << (r.ok ? 1 : 0) << ',' << std::setprecision(3) << r.wall_ms << ',' << r.cpu_ms
               << ',' << r.imu_samples << ',' << scan.points.size() << ',' << r.points_filtered
-              << ',' << r.map_cells << ',' << (r.mapped ? 1 : 0) << '\n';
+              << ',' << r.map_cells << ',' << (r.mapped ? 1 : 0) << ',' << r.clip_ms << ','
+              << r.index_ms << ',' << r.icp_ms << ',' << r.cov_ms << ',' << r.map_update_ms << ','
+              << r.icp_iterations << ',' << r.keypoints << '\n';
   }
 
   if (!r.ok) {

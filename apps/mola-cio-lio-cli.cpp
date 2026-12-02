@@ -77,6 +77,7 @@ struct Cli
   std::string arg_imuTopic{"/imu"};
 
   bool arg_syntheticImu{false};
+  std::string arg_syntheticImuLabel{"imu"};
 
   CLI::Option * optVerbosity{nullptr};
   CLI::Option * optPlugins{nullptr};
@@ -131,6 +132,10 @@ struct Cli
       "--synthetic-imu", arg_syntheticImu,
       "Interleave a synthetic, stationary IMU reading before each LiDAR scan, for LiDAR-only "
       "datasets");
+    cmd.add_option(
+      "--synthetic-imu-label", arg_syntheticImuLabel,
+      "Sensor label of the synthetic IMU readings (default: imu). A label the pipeline's "
+      "imu_sensor_label matches instead of the real IMU's replaces the real IMU (ablation)");
   }
 
   static bool isSet(const CLI::Option * o) { return o != nullptr && o->count() > 0; }
@@ -226,8 +231,9 @@ std::shared_ptr<mola::OfflineDatasetSource> dataset_from_rosbag1(
 class WithSyntheticImu : public mola::OfflineDatasetSource
 {
 public:
-  explicit WithSyntheticImu(std::shared_ptr<mola::OfflineDatasetSource> inner)
-  : inner_(std::move(inner))
+  explicit WithSyntheticImu(
+    std::shared_ptr<mola::OfflineDatasetSource> inner, std::string label = "imu")
+  : inner_(std::move(inner)), label_(std::move(label))
   {
   }
 
@@ -250,7 +256,7 @@ public:
     // Clamped at 0: a sequence-relative clock may start at exactly zero.
     const double lidarT = mrpt::Clock::toDouble(lidarObs->timestamp);
     auto imu = mrpt::obs::CObservationIMU::Create();
-    imu->sensorLabel = "imu";
+    imu->sensorLabel = label_;
     imu->timestamp = mrpt::Clock::fromDouble(std::max(0.0, lidarT - 0.001));
     imu->set(mrpt::obs::IMU_X_ACC, 0.0);
     imu->set(mrpt::obs::IMU_Y_ACC, 0.0);
@@ -271,6 +277,7 @@ public:
 private:
   static constexpr double kGravity = 9.80665;
   std::shared_ptr<mola::OfflineDatasetSource> inner_;
+  std::string label_;
 };
 
 #if defined(HAVE_MOLA_INPUT_KITTI)
@@ -360,7 +367,7 @@ int main_odometry(Cli & cli)
   }
 
   if (cli.arg_syntheticImu && !std::dynamic_pointer_cast<WithSyntheticImu>(dataset)) {
-    dataset = std::make_shared<WithSyntheticImu>(dataset);
+    dataset = std::make_shared<WithSyntheticImu>(dataset, cli.arg_syntheticImuLabel);
   }
 
   const bool saveOutput = Cli::isSet(cli.optOutPath);

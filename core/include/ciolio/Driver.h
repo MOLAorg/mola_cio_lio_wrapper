@@ -88,6 +88,18 @@ struct ScanResult
   /** Wall-clock and process CPU time spent registering this scan [ms]. */
   double wall_ms = 0;
   double cpu_ms = 0;
+
+  /** Per-stage diagnostics from upstream (CIOLIO_STAGE_TIMING builds, else
+   * zero): wall-clock ms of the range clip, the voxel indexing with de-skew,
+   * the ICP, the pose covariance and the map update; ICP iterations, ICP
+   * keypoints and map input points. */
+  double clip_ms = 0;
+  double index_ms = 0;
+  double icp_ms = 0;
+  double cov_ms = 0;
+  double map_update_ms = 0;
+  int icp_iterations = 0;
+  size_t keypoints = 0;
 };
 
 /** Configuration of the driver: CIO-LIO's own parameters, by their upstream

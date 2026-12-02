@@ -5,7 +5,7 @@
 # the frame the ground truth is given in).
 # -----------------------------------------------------------------------------
 lidar_sensor_label: "lidar"
-imu_sensor_label: "imu"
+imu_sensor_label: "${CIOLIO_IMU_LABEL|imu}"
 
 imu_pose_in_lidar: "0.018771 -0.008218 -0.070474 -90.6263 -0.1665 -0.1287"
 baselink2lidar_pose_str: "0 0 0.124 180 0 0"

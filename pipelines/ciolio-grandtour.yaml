@@ -5,7 +5,7 @@
 # GRANDTOUR_IMU_POSE_IN_LIDAR for the IMU the profile selected.
 # -----------------------------------------------------------------------------
 lidar_sensor_label: "lidar"
-imu_sensor_label: "imu"
+imu_sensor_label: "${CIOLIO_IMU_LABEL|imu}"
 
 imu_pose_in_lidar: ${GRANDTOUR_IMU_POSE_IN_LIDAR|-0.025834 0.109043 -0.091543 0.753505 -0.281543 -0.144080}
 baselink2lidar_pose_str: "0.378927 0.006448 0.293116 89.636850 -0.671173 0.042510"

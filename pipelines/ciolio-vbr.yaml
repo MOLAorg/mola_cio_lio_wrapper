@@ -4,7 +4,7 @@
 # with VBR_IMU=ouster, export VBR_IMU_POSE_IN_LIDAR from that profile too.
 # -----------------------------------------------------------------------------
 lidar_sensor_label: "lidar"
-imu_sensor_label: "imu"
+imu_sensor_label: "${CIOLIO_IMU_LABEL|imu}"
 
 imu_pose_in_lidar: ${VBR_IMU_POSE_IN_LIDAR|-0.045630 -0.007849 -0.608415 -1.8340 -0.3841 0.5167}
 baselink2lidar_pose_str: "0 0 0 0 0 0"
