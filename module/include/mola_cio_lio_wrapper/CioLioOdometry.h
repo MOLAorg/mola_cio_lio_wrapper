@@ -29,6 +29,7 @@
 #include <cstdint>
 #include <deque>
 #include <fstream>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <regex>
@@ -91,6 +92,8 @@ public:
   {
     size_t scans_ok = 0;
     size_t scans_failed = 0;
+    /// Scans older than one already registered (e.g. a stale first message).
+    size_t scans_out_of_order = 0;
     double wall_ms_sum = 0;
     double cpu_ms_sum = 0;
     double wall_ms_max = 0;
@@ -112,6 +115,9 @@ private:
   void onLidarObservation(const mrpt::obs::CObservation::ConstPtr & o);
   void onImuObservation(const mrpt::obs::CObservation::ConstPtr & o);
   void dispatchReadyScans(int64_t nowNs);
+  /// Sends a pending scan to the worker, unless it is older than the last
+  /// one sent: the odometry needs its scans in time order.
+  void dispatchScan(int64_t endNs, const mrpt::obs::CObservation::ConstPtr & o);
   void enqueueScan(const mrpt::obs::CObservation::ConstPtr & o);
   void processLidarScan(mrpt::obs::CObservation::ConstPtr o);
   void processLidarScanImpl(const mrpt::obs::CObservation::ConstPtr & o);
@@ -151,6 +157,8 @@ private:
   /// (scan end time [ns], observation).
   std::deque<std::pair<int64_t, mrpt::obs::CObservation::ConstPtr>> pending_scans_;
   std::mutex pending_mtx_;
+  /// End time of the last scan sent to the worker [ns] (under pending_mtx_).
+  int64_t last_dispatched_end_ = std::numeric_limits<int64_t>::min();
 
   /// FIFO, never drop-old: every queued scan is processed.
   mrpt::WorkerThreadsPool worker_lidar_{1, mrpt::WorkerThreadsPool::POLICY_FIFO, "ciolio_lidar"};

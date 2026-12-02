@@ -240,16 +240,33 @@ void CioLioOdometry::dispatchReadyScans(int64_t nowNs)
     if (!covered && !imuLate) {
       break;
     }
-    enqueueScan(pending_scans_.front().second);
+    dispatchScan(pending_scans_.front().first, pending_scans_.front().second);
     pending_scans_.pop_front();
   }
+}
+
+void CioLioOdometry::dispatchScan(int64_t endNs, const mrpt::obs::CObservation::ConstPtr & o)
+{
+  if (endNs <= last_dispatched_end_) {
+    size_t n = 0;
+    {
+      auto lck = mrpt::lockHelper(trajectory_mtx_);
+      n = ++stats_.scans_out_of_order;
+    }
+    MRPT_LOG_THROTTLE_WARN_FMT(
+      5.0, "Dropped %zu scan(s) older than the last registered one (latest: %.3f s behind)", n,
+      static_cast<double>(last_dispatched_end_ - endNs) * 1e-9);
+    return;
+  }
+  last_dispatched_end_ = endNs;
+  enqueueScan(o);
 }
 
 void CioLioOdometry::flushPendingScans()
 {
   auto lck = mrpt::lockHelper(pending_mtx_);
   while (!pending_scans_.empty()) {
-    enqueueScan(pending_scans_.front().second);
+    dispatchScan(pending_scans_.front().first, pending_scans_.front().second);
     pending_scans_.pop_front();
   }
 }

@@ -442,9 +442,11 @@ int main_odometry(Cli & cli)
   std::cout << "\nDone. Dataset entries processed: " << lastDatasetEntry
             << ", LiDAR scans fed: " << nLidarFed << "\n";
   std::cout << mrpt::format(
-    "CIOLIO_STATS scans_ok=%zu scans_failed=%zu lio_wall_ms_mean=%.3f lio_cpu_ms_mean=%.3f "
+    "CIOLIO_STATS scans_ok=%zu scans_failed=%zu scans_out_of_order=%zu lio_wall_ms_mean=%.3f "
+    "lio_cpu_ms_mean=%.3f "
     "lio_wall_ms_max=%.1f run_wall_s=%.2f peak_rss_mib=%.1f\n",
-    st.scans_ok, st.scans_failed, nScans ? st.wall_ms_sum / static_cast<double>(nScans) : 0.0,
+    st.scans_ok, st.scans_failed, st.scans_out_of_order,
+    nScans ? st.wall_ms_sum / static_cast<double>(nScans) : 0.0,
     nScans ? st.cpu_ms_sum / static_cast<double>(nScans) : 0.0, st.wall_ms_max, tTotal,
     static_cast<double>(usage.ru_maxrss) / 1024.0);
 
