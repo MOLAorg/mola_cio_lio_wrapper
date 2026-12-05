@@ -44,6 +44,44 @@ const mrpt::aligned_std_vector<float> * pointTimes(
 
 int64_t secondsToNs(double s) { return static_cast<int64_t>(std::llround(s * 1e9)); }
 
+/// True for an actual return: finite coordinates, and not the all-zero
+/// placeholder that LiDAR drivers write for a missing return.
+bool isValidReturn(float x, float y, float z)
+{
+  if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) {
+    return false;
+  }
+  return x != 0.0f || y != 0.0f || z != 0.0f;
+}
+
+/// Smallest and largest per-point time offset [s] among the valid returns of
+/// a cloud. Any other point (a missing return, typically) may carry a time
+/// from outside the sweep, so it does not count.
+struct TimeSpan
+{
+  bool any = false;
+  float tMin = 0.0f;
+  float tMax = 0.0f;
+};
+
+TimeSpan validTimeSpan(
+  const mrpt::maps::CPointsMap & pts, const mrpt::aligned_std_vector<float> & ts)
+{
+  const auto & xs = pts.getPointsBufferRef_x();
+  const auto & ys = pts.getPointsBufferRef_y();
+  const auto & zs = pts.getPointsBufferRef_z();
+  TimeSpan span;
+  for (size_t i = 0; i < ts.size(); i++) {
+    if (!isValidReturn(xs[i], ys[i], zs[i])) {
+      continue;
+    }
+    span.tMin = span.any ? std::min(span.tMin, ts[i]) : ts[i];
+    span.tMax = span.any ? std::max(span.tMax, ts[i]) : ts[i];
+    span.any = true;
+  }
+  return span;
+}
+
 }  // namespace
 
 int64_t toNanoseconds(const mrpt::Clock::time_point & t)
@@ -63,7 +101,8 @@ int64_t scanEndTime(const mrpt::obs::CObservationPointCloud & obs, bool ignorePo
   if (!ts) {
     return obsTime;
   }
-  return obsTime + secondsToNs(static_cast<double>(*std::max_element(ts->begin(), ts->end())));
+  const TimeSpan span = validTimeSpan(*obs.pointcloud, *ts);
+  return obsTime + secondsToNs(static_cast<double>(span.tMax));
 }
 
 ciolio::Scan toCioLioScan(const mrpt::obs::CObservationPointCloud & obs, bool ignorePointTimestamps)
@@ -79,6 +118,7 @@ ciolio::Scan toCioLioScan(const mrpt::obs::CObservationPointCloud & obs, bool ig
   const size_t n = xs.size();
   const auto * ts = pointTimes(obs, ignorePointTimestamps);
   const int64_t obsTime = toNanoseconds(obs.timestamp);
+  const TimeSpan span = ts ? validTimeSpan(*obs.pointcloud, *ts) : TimeSpan();
 
   out.points.reserve(n);
   out.t_ns.reserve(n);
@@ -87,7 +127,11 @@ ciolio::Scan toCioLioScan(const mrpt::obs::CObservationPointCloud & obs, bool ig
       continue;
     }
     out.points.emplace_back(xs[i], ys[i], zs[i]);
-    out.t_ns.push_back(ts ? obsTime + secondsToNs(static_cast<double>((*ts)[i])) : obsTime);
+    // Clamped into the span of the valid returns: a no-op for those, and it
+    // keeps a missing return from stretching the scan in time.
+    out.t_ns.push_back(
+      ts ? obsTime + secondsToNs(static_cast<double>(std::clamp((*ts)[i], span.tMin, span.tMax)))
+         : obsTime);
   }
   return out;
 }
