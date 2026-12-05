@@ -135,11 +135,17 @@ install(
 )
 
 # -----------------------------------------------------------------------------
-#  Tests: the driver's scan/IMU bookkeeping, on synthetic data.
+#  Tests: the driver's scan/IMU bookkeeping, on synthetic data, and the time
+#  span of a converted scan.
 # -----------------------------------------------------------------------------
 if(DETECTED_ROS2 AND BUILD_TESTING AND ament_cmake_gtest_FOUND)
   ament_add_gtest(test_ciolio_driver core/test/test_driver.cpp)
   target_link_libraries(test_ciolio_driver cio_lio_core_vendored)
+
+  # The adapters are private to the module: their header is in its sources.
+  ament_add_gtest(test_ciolio_adapters module/test/test_adapters.cpp)
+  target_include_directories(test_ciolio_adapters PRIVATE module/src)
+  target_link_libraries(test_ciolio_adapters ${PROJECT_NAME} cio_lio_core_vendored)
 endif()
 
 # -----------------------------------------------------------------------------

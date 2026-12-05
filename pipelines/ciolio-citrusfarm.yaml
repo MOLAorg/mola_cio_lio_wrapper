@@ -1,0 +1,45 @@
+# -----------------------------------------------------------------------------
+# CIO-LIO on CitrusFarm (Velodyne VLP-16 + Microstrain IMU, wheeled robot).
+# Extrinsics: mola_lidar_odometry's citrusfarm.sh dataset profile; base_link
+# is the IMU.
+# -----------------------------------------------------------------------------
+lidar_sensor_label: "lidar"
+imu_sensor_label: "${CIOLIO_IMU_LABEL|imu}"
+
+imu_pose_in_lidar: "0.0280287 0.0090252 -0.0777802 -179.8425466 -0.3293099 0.1120936"
+baselink2lidar_pose_str: "0.0285 0.0091 0.0776 179.8419 -0.3290 0.1130"
+
+# The clouds carry no per-point timestamps: every point takes the message
+# time, so there is nothing to de-skew whatever this is set to.
+deskew: true
+ignore_point_timestamps: false
+
+# --- CIO-LIO's own parameters (names as upstream's lio_config_fields.hpp) ---
+# Only the platform level is set; every other parameter keeps upstream's
+# standard configuration (its C++ defaults, validated by upstream on the
+# Odyssey and Newer College benchmarks). Ranges are measured from the LiDAR,
+# which is CIO-LIO's base_frame in this wrapper.
+min_range: ${CIOLIO_MIN_RANGE|1.0}
+max_range: ${CIOLIO_MAX_RANGE|100.0}
+# Gravity and IMU biases from the first scan interval, assuming the platform
+# is at rest (upstream default).
+initialization_phase: ${CIOLIO_INITIALIZATION_PHASE|true}
+# Map insertion gate: a registered scan enters the map only after moving this
+# far [m] or turning this much [deg] since the last one that did (upstream's
+# defaults; 0 and 0 insert every scan).
+map_update_min_translation: ${CIOLIO_MAP_UPDATE_MIN_TRANSLATION|0.2}
+map_update_min_rotation: ${CIOLIO_MAP_UPDATE_MIN_ROTATION|2.0}
+# Upstream's start-up remedy (experimental, off in its standard config):
+# register against cells seen fewer than map_min_scans times while no
+# mature cell exists.
+map_young_cell_fallback: ${CIOLIO_MAP_YOUNG_CELL_FALLBACK|false}
+# Upstream default: 2 ICP threads.
+max_num_threads: ${CIOLIO_MAX_NUM_THREADS|2}
+
+# Longest wait [s] for the IMU to cover a scan before it is registered anyway.
+max_imu_wait: 0.5
+# Optional per-scan CSV (timing, IMU samples, points, map size):
+scan_log_file: ${CIOLIO_SCAN_LOG_FILE|''}
+
+save_trajectory_to_file: ${MOLA_SAVE_TRAJECTORY|false}
+trajectory_output_file: ${MOLA_TUM_TRAJECTORY_OUTPUT|'estimated_trajectory.tum'}

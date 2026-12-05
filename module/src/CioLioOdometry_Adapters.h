@@ -32,14 +32,17 @@ int64_t toNanoseconds(const mrpt::Clock::time_point & t);
 mrpt::Clock::time_point fromNanoseconds(int64_t ns);
 
 /** Latest point time of a scan [ns]: the observation time plus the largest
- * per-point time offset, or the observation time if there are no per-point
- * times or they are ignored. */
+ * per-point time offset among its valid returns (finite and not the all-zero
+ * placeholder of a missing return), or the observation time if there are no
+ * per-point times or they are ignored. */
 int64_t scanEndTime(const mrpt::obs::CObservationPointCloud & obs, bool ignorePointTimestamps);
 
 /** Points (non-finite ones dropped) and their absolute times. Per-point
  * times in MOLA clouds are offsets from the observation time, whatever the
  * sensor convention; without them, or when ignored, every point takes the
- * observation time (as upstream does with `deskew: false`). */
+ * observation time (as upstream does with `deskew: false`). The time of a
+ * point that is not a valid return is clamped into the span of those that
+ * are, since it may come from outside the sweep. */
 ciolio::Scan toCioLioScan(
   const mrpt::obs::CObservationPointCloud & obs, bool ignorePointTimestamps);
 

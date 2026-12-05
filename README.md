@@ -94,6 +94,14 @@ Per-dataset choices, all documented in each pipeline file:
 | `ciolio-fomo.yaml` | true | true | |
 | `ciolio-kitti.yaml` | false (no point times) | true | `map_young_cell_fallback: true` |
 | `ciolio-vbr.yaml` | true | true | |
+| `ciolio-odyssey.yaml` | true | true | |
+| `ciolio-newer-college.yaml` | true | true | 2020 collection |
+| `ciolio-tiers.yaml` | true | true | Ouster OS0 |
+| `ciolio-conslam.yaml` | true | true | |
+| `ciolio-botanic.yaml` | true | true | Velodyne; trajectory reported in the IMU frame |
+| `ciolio-citrusfarm.yaml` | no effect (no point times) | true | trajectory reported in the IMU frame |
+| `ciolio-geode-beta.yaml` | true | true | beta device only; trajectory reported in the IMU frame |
+| `ciolio-hilti2022.yaml` | true | true | trajectory reported in the IMU frame; see the limitations below |
 
 ## Known limitations
 
@@ -110,6 +118,12 @@ Per-dataset choices, all documented in each pipeline file:
   and its reference time then never advances, so the odometry stops for good at the first
   gap over 3 s in the LiDAR stream. The wrapper also drops scans older than the last
   registered one (counted as `scans_out_of_order` in the CLI's `CIOLIO_STATS` line).
+  The time of a scan is the latest time among its valid returns: missing returns
+  (all-zero points) may carry a time from outside the sweep, so they do not count and
+  the wrapper clamps their time into the sweep.
+- **Hilti 2022.** `ciolio-hilti2022.yaml` runs, but on the one sequence tried (exp18)
+  upstream's standard configuration ends about three times less accurate than the
+  other odometries, and none of the parameter variations tried recovered it.
 
 ## Notes
 
