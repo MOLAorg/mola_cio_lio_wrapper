@@ -147,6 +147,12 @@ private:
   /// already motion-compensated by the dataset.
   bool ignore_point_timestamps_ = false;
 
+  /// Constant correction [s] added to every LiDAR timestamp, for a LiDAR whose
+  /// stamps are consistently late or early against the IMU (e.g. clouds
+  /// stamped at the end of the sweep while their per-point times count from
+  /// its start).
+  double lidar_time_offset_ = 0.0;
+
   /// Longest wait [s] for the IMU to cover a scan, measured on the data
   /// clock (the newest observation's time), before registering it anyway.
   double max_imu_wait_ = 0.5;

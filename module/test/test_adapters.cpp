@@ -27,6 +27,7 @@
 using mola::scanEndTime;
 using mola::toCioLioScan;
 using mola::toNanoseconds;
+using mola::withTimeOffset;
 
 namespace
 {
@@ -91,6 +92,20 @@ TEST(CioLioAdapters, ScanWithoutValidReturnsEndsAtTheObservationTime)
   ASSERT_EQ(scan.t_ns.size(), 1u);
   EXPECT_EQ(scan.t_ns.front(), toNanoseconds(obs.timestamp));
   EXPECT_EQ(scanEndTime(obs, false), toNanoseconds(obs.timestamp));
+}
+
+TEST(CioLioAdapters, TimeOffsetMovesTheScanAndKeepsTheOriginal)
+{
+  const auto obs = makeScan(kStaleTime);
+  const int64_t t0 = toNanoseconds(obs.timestamp);
+  const auto shifted = withTimeOffset(obs, -0.1);
+
+  constexpr int64_t kOffsetNs = -100'000'000;
+  EXPECT_EQ(toNanoseconds(shifted->timestamp), t0 + kOffsetNs);
+  EXPECT_EQ(scanEndTime(*shifted, false), t0 + kOffsetNs + kSweepNs);
+  EXPECT_EQ(toCioLioScan(*shifted, false).t_ns.front(), t0 + kOffsetNs);
+  EXPECT_EQ(shifted->pointcloud, obs.pointcloud);
+  EXPECT_EQ(toNanoseconds(obs.timestamp), t0);
 }
 
 TEST(CioLioAdapters, IgnoredPointTimesGiveTheObservationTime)
