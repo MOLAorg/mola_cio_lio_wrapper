@@ -99,8 +99,11 @@ Per-dataset choices, all documented in each pipeline file:
 | `ciolio-tiers.yaml` | true | true | Ouster OS0 |
 | `ciolio-conslam.yaml` | true | true | |
 | `ciolio-botanic.yaml` | true | true | Velodyne; trajectory reported in the IMU frame |
+| `ciolio-botanic-livox.yaml` | true | true | Livox; trajectory reported in the IMU frame |
 | `ciolio-citrusfarm.yaml` | no effect (no point times) | true | trajectory reported in the IMU frame |
-| `ciolio-geode-beta.yaml` | true | true | beta device only; trajectory reported in the IMU frame |
+| `ciolio-geode-alpha.yaml` | true | true | Velodyne device; trajectory reported in the IMU frame |
+| `ciolio-geode-beta.yaml` | true | true | Ouster device; trajectory reported in the IMU frame |
+| `ciolio-geode-gamma.yaml` | true | true | Livox device; trajectory reported in the IMU frame |
 | `ciolio-hilti2022.yaml` | true | true | trajectory reported in the IMU frame; see the limitations below |
 
 ## Known limitations
