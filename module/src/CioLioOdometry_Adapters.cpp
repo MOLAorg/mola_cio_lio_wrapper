@@ -18,7 +18,9 @@
 #include <mrpt/maps/CPointsMap.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <memory>
 
 namespace mola
 {
@@ -133,6 +135,15 @@ ciolio::Scan toCioLioScan(const mrpt::obs::CObservationPointCloud & obs, bool ig
       ts ? obsTime + secondsToNs(static_cast<double>(std::clamp((*ts)[i], span.tMin, span.tMax)))
          : obsTime);
   }
+  return out;
+}
+
+mrpt::obs::CObservationPointCloud::Ptr withTimeOffset(
+  const mrpt::obs::CObservationPointCloud & obs, double offsetSec)
+{
+  auto out = std::make_shared<mrpt::obs::CObservationPointCloud>(obs);
+  out->timestamp +=
+    std::chrono::duration_cast<mrpt::Clock::duration>(std::chrono::duration<double>(offsetSec));
   return out;
 }
 

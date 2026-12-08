@@ -141,6 +141,7 @@ void CioLioOdometry::initialize_frontend(const Yaml & cfg)
     baselink_pose_of_lidar_ == mrpt::poses::CPose3D::Identity() ? "lidar" : "base_link";
 
   YAML_LOAD_MEMBER_OPT(ignore_point_timestamps, bool);
+  YAML_LOAD_MEMBER_OPT(lidar_time_offset, double);
   YAML_LOAD_MEMBER_OPT(max_imu_wait, double);
   YAML_LOAD_MEMBER_OPT(save_trajectory_to_file, bool);
   YAML_LOAD_MEMBER_OPT(trajectory_output_file, std::string);
@@ -177,7 +178,7 @@ void CioLioOdometry::initialize_frontend(const Yaml & cfg)
     << lidar_sensor_label << "' imu_sensor_label='" << imu_sensor_label << "' imu_pose_in_lidar='"
     << imu_pose_in_lidar << "' baselink2lidar='" << baselink2lidar_pose_str
     << "' ignore_point_timestamps=" << ignore_point_timestamps_
-    << "\nEffective CIO-LIO parameters:\n"
+    << " lidar_time_offset=" << lidar_time_offset_ << "\nEffective CIO-LIO parameters:\n"
     << driver_->describeConfig());
 
   MRPT_TRY_END
@@ -216,14 +217,19 @@ void CioLioOdometry::onLidarObservation(const mrpt::obs::CObservation::ConstPtr 
   if (!pc || !driver_) {
     return;
   }
+  // Applied here, once, so that every time taken from the scan below is on
+  // the corrected clock.
+  if (lidar_time_offset_ != 0.0) {
+    pc = withTimeOffset(*pc, lidar_time_offset_);
+  }
 
   // Registered only once the IMU stream passes the scan's latest point, so
   // that the scan interval gets all its samples (see dispatchReadyScans()).
   {
     auto lck = mrpt::lockHelper(pending_mtx_);
-    pending_scans_.emplace_back(scanEndTime(*pc, ignore_point_timestamps_), o);
+    pending_scans_.emplace_back(scanEndTime(*pc, ignore_point_timestamps_), pc);
   }
-  dispatchReadyScans(toNanoseconds(o->timestamp));
+  dispatchReadyScans(toNanoseconds(pc->timestamp));
 }
 
 void CioLioOdometry::dispatchReadyScans(int64_t nowNs)

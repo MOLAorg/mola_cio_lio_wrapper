@@ -75,6 +75,9 @@ MOLA_INPUT_ROSBAG2=... MOLA_LIDAR_TOPIC=... MOLA_IMU_TOPIC=... \
   range gates are measured from the sensor; the reported pose is `base_link`'s.
 - `ignore_point_timestamps`: every point takes the scan time (for clouds the dataset
   already motion-compensated, e.g. GrandTour).
+- `lidar_time_offset`: seconds added to every LiDAR timestamp (default 0), for clouds
+  stamped at another instant than the sweep start their per-point times count from (e.g.
+  at its end, or when published).
 - `scan_log_file`: optional per-scan CSV (time, wall/CPU ms, IMU samples, points, map
   cells, and with the CMake option `CIOLIO_STAGE_TIMING` (default ON) upstream's per-stage
   diagnostics: clip, indexing with de-skew, ICP, covariance and map update times, ICP
@@ -105,6 +108,9 @@ Per-dataset choices, all documented in each pipeline file:
 | `ciolio-geode-beta.yaml` | true | true | Ouster device; trajectory reported in the IMU frame |
 | `ciolio-geode-gamma.yaml` | true | true | Livox device; trajectory reported in the IMU frame |
 | `ciolio-hilti2022.yaml` | true | true | trajectory reported in the IMU frame; see the limitations below |
+| `ciolio-newer-college-2021.yaml` | true | true | 2021 collections (OS0-128 + Alphasense IMU) |
+| `ciolio-ntu-viral.yaml` | true | true | horizontal LiDAR; `lidar_time_offset` -0.11 s; trajectory reported in the profile's base_link |
+| `ciolio-mcd.yaml` | true | true | both rigs, IMU extrinsic from `MCD_IMU_POSE_IN_LIDAR`; `lidar_time_offset` -0.1 s |
 
 ## Known limitations
 

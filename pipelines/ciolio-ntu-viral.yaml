@@ -1,0 +1,52 @@
+# -----------------------------------------------------------------------------
+# CIO-LIO on NTU VIRAL (a small drone: horizontal Ouster OS1-16 at 10 Hz +
+# VectorNav VN100 IMU at about 385 Hz); only the horizontal LiDAR is used, as
+# in mola_lidar_odometry's ntu-viral profile. Extrinsics: the dataset's
+# lidar_horz.yaml (T_Body_Lidar, the Body frame being the IMU's); base_link is
+# the profile's (the z-down Body turned 180 deg in pitch), the frame in which
+# the evaluation places the prism.
+# -----------------------------------------------------------------------------
+lidar_sensor_label: "lidar"
+imu_sensor_label: "${CIOLIO_IMU_LABEL|imu}"
+
+imu_pose_in_lidar: "0.050 0 -0.055 0 0 0"
+baselink2lidar_pose_str: "0.050 0 -0.055 0 180 0"
+
+# The driver stamps each cloud when it publishes it, about 0.11 s after the
+# sweep start, while the per-point "t" field counts from the sweep start. This
+# moves the LiDAR stamps back by the profile's MOLA_LIDAR_TIME_OFFSET, so that
+# the points meet the IMU at their actual times.
+lidar_time_offset: ${MOLA_LIDAR_TIME_OFFSET|-0.110}
+
+deskew: true
+ignore_point_timestamps: false
+
+# --- CIO-LIO's own parameters (names as upstream's lio_config_fields.hpp) ---
+# Only the platform level is set; every other parameter keeps upstream's
+# standard configuration (its C++ defaults, validated by upstream on the
+# Odyssey and Newer College benchmarks). Ranges are measured from the LiDAR,
+# which is CIO-LIO's base_frame in this wrapper.
+min_range: ${CIOLIO_MIN_RANGE|1.0}
+max_range: ${CIOLIO_MAX_RANGE|100.0}
+# Gravity and IMU biases from the first scan interval, assuming the platform
+# is at rest (upstream default).
+initialization_phase: ${CIOLIO_INITIALIZATION_PHASE|true}
+# Map insertion gate: a registered scan enters the map only after moving this
+# far [m] or turning this much [deg] since the last one that did (upstream's
+# defaults; 0 and 0 insert every scan).
+map_update_min_translation: ${CIOLIO_MAP_UPDATE_MIN_TRANSLATION|0.2}
+map_update_min_rotation: ${CIOLIO_MAP_UPDATE_MIN_ROTATION|2.0}
+# Upstream's start-up remedy (experimental, off in its standard config):
+# register against cells seen fewer than map_min_scans times while no
+# mature cell exists.
+map_young_cell_fallback: ${CIOLIO_MAP_YOUNG_CELL_FALLBACK|false}
+# Upstream default: 2 ICP threads.
+max_num_threads: ${CIOLIO_MAX_NUM_THREADS|2}
+
+# Longest wait [s] for the IMU to cover a scan before it is registered anyway.
+max_imu_wait: 0.5
+# Optional per-scan CSV (timing, IMU samples, points, map size):
+scan_log_file: ${CIOLIO_SCAN_LOG_FILE|''}
+
+save_trajectory_to_file: ${MOLA_SAVE_TRAJECTORY|false}
+trajectory_output_file: ${MOLA_TUM_TRAJECTORY_OUTPUT|'estimated_trajectory.tum'}
